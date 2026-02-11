@@ -1,0 +1,103 @@
+%%writefile app.py
+# your full app.py code here
+import pandas as pd
+import random
+
+# Parameters
+num_records = 1000
+skills_list = ['Python', 'Data Analysis', 'Machine Learning', 'Communication', 'Leadership', 'Java', 'Project Management', 'SQL', 'Deep Learning', 'Data Visualization']
+education_list = ['Bachelors', 'Masters', 'PhD', 'Diploma']
+
+# Generate synthetic data
+data = []
+for _ in range(num_records):
+    resume_text = f"Experienced professional with skills in {', '.join(random.sample(skills_list, 3))}."
+    experience = random.randint(0, 10)  # Years of experience
+    skills = random.sample(skills_list, random.randint(3, 6))
+    education = random.choice(education_list)
+
+    data.append([resume_text, experience, skills, education])
+
+# Create DataFrame
+columns = ['Resume Text', 'Experience', 'Skills', 'Education']
+df = pd.DataFrame(data, columns=columns)
+
+# Display sample data
+print(df.head())
+
+# Save to CSV
+df.to_csv('synthetic_resumes.csv', index=False)
+import pandas as pd
+
+# Load resumes into a DataFrame
+resumes = pd.read_csv('synthetic_resumes.csv')
+
+# Preprocess resumes (e.g., parsing, cleaning)
+# Example: Extracting skills
+def extract_skills(resume_text):
+    # Dummy implementation for skill extraction
+    skills = ['Python', 'Data Analysis', 'Machine Learning', 'Communication', 'Leadership']
+    return [skill for skill in skills if skill in resume_text]
+
+resumes['Skills'] = resumes['Resume Text'].apply(lambda x: extract_skills(x))
+resumes['Experience'] = resumes['Skills'].apply(lambda x: int(x.split()[0]))  # Assuming experience is in the format "X years"
+# Define job requirements
+job_requirements = {
+    'skills': ['Python', 'Data Analysis', 'Machine Learning'],
+    'experience': 2  # Minimum years of experience
+}
+def calculate_score(resume, job_requirements):
+    skills = resume['Skills']
+    experience = resume['Experience']
+
+    skill_score = sum(1 for skill in job_requirements['skills'] if skill in skills) / len(job_requirements['skills'])
+    experience_score = min(experience / job_requirements['experience'], 1)
+
+    total_score = (skill_score + experience_score) / 2
+    return total_score
+
+resumes['Score'] = resumes.apply(calculate_score, job_requirements=job_requirements, axis=1)
+def provide_suggestions(resume, job_requirements):
+    suggestions = []
+    skills = resume['Skills']
+    experience = resume['Experience']
+
+    for skill in job_requirements['skills']:
+        if skill not in skills:
+            suggestions.append(f"Consider adding more experience or projects involving {skill}.")
+
+    if experience < job_requirements['experience']:
+        suggestions.append(f"Consider gaining more experience, at least {job_requirements['experience']} years.")
+
+    return suggestions
+
+resumes['Suggestions'] = resumes.apply(provide_suggestions, job_requirements=job_requirements, axis=1)
+# Example resume data
+data = {
+    'Resume': [
+        'Experienced data scientist with skills in Python, Data Analysis, and Machine Learning.',
+        'Software engineer with 1 year of experience in Communication and Leadership.',
+        'Analyst with expertise in Data Analysis and 3 years of experience.'
+    ],
+    'Experience': ['3 years', '1 year', '3 years']
+}
+
+resumes = pd.DataFrame(data)
+
+# Apply the preprocessing, scoring, and suggestions
+resumes['Skills'] = resumes['Resume'].apply(lambda x: extract_skills(x))
+resumes['Experience'] = resumes['Experience'].apply(lambda x: int(x.split()[0]))
+resumes['Score'] = resumes.apply(calculate_score, job_requirements=job_requirements, axis=1)
+resumes['Suggestions'] = resumes.apply(provide_suggestions, job_requirements=job_requirements, axis=1)
+
+# Display the results
+print(resumes[['Resume', 'Score', 'Suggestions']])
+from ipywidgets import FileUpload
+from IPython.display import display
+
+upload = FileUpload(
+    accept='',        # THIS is where all file types are allowed
+    multiple=True
+)
+
+display(upload)
